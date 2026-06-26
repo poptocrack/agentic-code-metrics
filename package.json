@@ -1,0 +1,17 @@
+{
+  "name": "claude-code-metrics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "tsx packages/adapter-claude/src/index.ts",
+    "render": "tsx packages/render/src/index.ts",
+    "metrics": "tsx packages/adapter-claude/src/index.ts | tsx packages/render/src/index.ts",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "tsx": "^4.22.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.9"
+  }
+}

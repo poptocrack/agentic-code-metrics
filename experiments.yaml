@@ -1,0 +1,15 @@
+experiments:
+  - name: "Added CLAUDE.md with architecture rules"
+    date: "2026-05-15"
+    projects: ["mns-launch-readiness-project-management"]
+
+  - name: "Skills: implement-feature + tdd"
+    date: "2026-06-01"
+    projects:
+      [
+        "mns-launch-readiness-project-management",
+        "mns-launch-readiness-frontend",
+      ]
+
+  - name: "Hooks: auto-format on Write"
+    date: "2026-06-10"

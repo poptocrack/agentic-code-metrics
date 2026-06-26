@@ -1,0 +1,129 @@
+# Dashboard
+
+## Format
+
+HTML statique généré par un script. Pas de serveur, pas de build frontend. On ouvre le fichier dans le navigateur.
+
+Les graphes utilisent Chart.js via CDN. Les données sont inlinées en JSON dans le HTML.
+
+## Sections
+
+### 1. Summary cards (haut de page)
+
+Aperçu rapide des KPIs clés sur la période sélectionnée :
+
+- Nombre de sessions
+- Friction rate (% sessions avec friction)
+- Médiane prompts/session
+- Coût total estimé
+
+### 2. Efficiency over time
+
+Line chart par semaine :
+
+- Prompts / session (médiane hebdo)
+- Duration (médiane hebdo)
+- Context peak (médiane hebdo)
+- Tool calls / prompt (médiane hebdo)
+
+### 3. Friction over time
+
+- Friction rate par semaine (% sessions avec friction)
+- Tool errors par semaine
+- Stacked bar chart du breakdown par type de friction
+
+### 4. Lead time
+
+- Prompt → PR par session (scatter plot)
+- Uniquement les sessions où une PR a été créée
+
+### 5. Cost over time
+
+- Coût par session (line chart)
+- Coût cumulé (area chart optionnel)
+
+## Filtres
+
+### Filtre projet
+
+Dropdown en haut du dashboard :
+
+- "All projects" — vue agrégée
+- Un choix par projet détecté dans les données
+
+Chaque projet étant à un stade différent d'optimisation, ce filtre est essentiel pour ne pas mélanger un repo mature avec un repo où on débute.
+
+### Filtre période
+
+Deux date pickers (from / to) en haut du dashboard à côté du filtre projet. Toutes les données, summary cards et graphes se mettent à jour quand on change les dates.
+
+- Par défaut : "All time" (pas de filtre)
+- Shortcuts optionnels : Last 7 days / 30 days / 90 days
+- Fonctionnement client-side pur : le JSON complet est dans le HTML, le filtre ne fait que filtrer + re-render
+
+## Expérimentations sur les graphes
+
+Les expérimentations déclarées dans `experiments.yaml` apparaissent comme des lignes verticales pointillées sur chaque graphe temporel, avec le nom en annotation.
+
+Si une expérimentation est liée à des projets spécifiques, elle n'apparaît que quand ce projet est sélectionné (ou en vue "All").
+
+## Design
+
+Style **neobrutalism** :
+
+- Bordures épaisses (2-3px solid black) sur les cards et les contrôles
+- Box-shadow offset sans blur (ex: `4px 4px 0 black`)
+- Fond clair, couleurs vives sur les accents (indicateurs, boutons actifs)
+- Typographie bold, lisible
+- Pas de framework UI — CSS pur, inline dans le HTML généré
+
+## Documentation intégrée
+
+### Besoin
+
+L'utilisateur doit pouvoir comprendre ce que chaque métrique signifie et comment elle est calculée sans quitter le dashboard. L'aide doit être contextuelle (liée à l'élément qu'on regarde) et non intrusive (ne pas encombrer la lecture normale).
+
+### Contenu exposé
+
+Pour chaque métrique affichée (summary cards, axes de graphes), la documentation intégrée doit fournir :
+
+- Le nom et la description de la métrique (tel que défini dans specs/metrics.md)
+- L'unité
+- La source de données (d'où vient le chiffre)
+
+### Options de mise en forme (décision ouverte)
+
+| Option | Description | Avantages | Inconvénients |
+|--------|-------------|-----------|---------------|
+| Tooltips contextuels | Icône "?" ou hover sur le label de la métrique, affichant un popover avec la description | Accès immédiat, zéro navigation | Espace limité, peut devenir verbeux |
+| Page dédiée "Documentation" | Seconde page HTML (ou section ancrée) listant toutes les métriques avec leur définition complète | Exhaustif, bon pour l'onboarding | Nécessite de quitter la vue courante |
+| Hybride (tooltips + page) | Tooltips courts sur le dashboard + lien "En savoir plus" vers la page complète | Meilleur des deux mondes | Plus de travail de rendu |
+
+La décision d'implémentation sera prise lors du développement. Le choix n'impacte pas le besoin fondamental : l'information doit être accessible depuis le dashboard.
+
+## Indicateur de completude des donnees
+
+### Besoin
+
+L'utilisateur doit savoir a quel point les metriques affichees sont representatives de son activite reelle. Sans cette information, le dashboard peut induire en erreur : une tendance apparente (hausse ou baisse) peut etre un artefact cause par des sessions manquantes plutot qu'un changement reel.
+
+### Comportement attendu
+
+- Le dashboard indique combien de sessions ont des donnees completes vs partielles sur la periode affichee
+- Quand les donnees sont significativement incompletes, l'utilisateur en est averti de maniere visible (pas cachee dans un coin)
+- L'indicateur aide l'utilisateur a decider s'il peut se fier aux tendances ou s'il doit activer la retention (voir `specs/data-retention.md`)
+
+### Declenchement
+
+L'indicateur est pertinent quand :
+- Des sessions sont marquees `partial: true` (transcript ou facets manquants)
+- Le ratio sessions completes / sessions totales est faible
+
+La forme exacte (badge, banniere, annotation sur les graphes) est une decision d'implementation.
+
+## Non-goals (v1)
+
+- Pas de comparaison statistique avant/apres
+- Pas de vue detaillee par experimentation
+- Pas de persistance d'etat (pas de "derniere vue visitee")
+- Pas de dark mode (on suit le systeme par defaut du navigateur si facile, sinon light)

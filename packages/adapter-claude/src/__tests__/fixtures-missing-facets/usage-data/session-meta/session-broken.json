@@ -1,0 +1,12 @@
+{
+  "session_id": "session-broken",
+  "project_path": "/home/user/projects/my-project",
+  "start_time": "2025-01-20T10:00:00Z",
+  "duration_minutes": 5,
+  "user_message_count": 2,
+  "assistant_message_count": 2,
+  "input_tokens": 1000,
+  "output_tokens": 500,
+  "first_prompt": "Do something",
+  "tool_errors": 0
+}

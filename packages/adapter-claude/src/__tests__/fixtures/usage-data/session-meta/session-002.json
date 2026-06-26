@@ -1,0 +1,12 @@
+{
+  "session_id": "session-002",
+  "project_path": "/home/user/projects/other-project",
+  "start_time": "2025-01-16T14:30:00Z",
+  "duration_minutes": 10,
+  "user_message_count": 3,
+  "assistant_message_count": 3,
+  "input_tokens": 2000,
+  "output_tokens": 1500,
+  "first_prompt": "Fix the failing test in auth module",
+  "tool_errors": 0
+}

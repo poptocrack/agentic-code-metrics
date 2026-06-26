@@ -1,0 +1,22 @@
+{
+  "name": "agentic-code-metrics",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "agentic-code-metrics": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "pkgroll",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "cac": "^6.7.14",
+    "sql.js": "^1.14.1"
+  },
+  "devDependencies": {
+    "@ccm/adapter-claude": "workspace:*",
+    "@ccm/core": "workspace:*",
+    "@ccm/render": "workspace:*",
+    "pkgroll": "^2.27.1"
+  }
+}

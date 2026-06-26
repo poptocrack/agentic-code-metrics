@@ -1,0 +1,12 @@
+{
+  "session_id": "session-001",
+  "project_path": "/home/user/projects/my-project",
+  "start_time": "2025-01-15T09:00:00Z",
+  "duration_minutes": 25,
+  "user_message_count": 8,
+  "assistant_message_count": 8,
+  "input_tokens": 5000,
+  "output_tokens": 3000,
+  "first_prompt": "Add user authentication with JWT tokens",
+  "tool_errors": 1
+}

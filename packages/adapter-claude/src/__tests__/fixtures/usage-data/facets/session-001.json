@@ -1,0 +1,8 @@
+{
+  "outcome": "success",
+  "friction_counts": {
+    "context_loss": 1,
+    "wrong_tool": 2
+  },
+  "session_type": "feature"
+}

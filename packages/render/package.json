@@ -1,0 +1,12 @@
+{
+  "name": "@ccm/render",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/template.ts"
+  },
+  "dependencies": {
+    "@ccm/core": "workspace:*"
+  }
+}
