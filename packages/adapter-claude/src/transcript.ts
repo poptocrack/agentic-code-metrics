@@ -16,6 +16,7 @@ interface TranscriptData {
   estimatedCost: number;
   prCreatedAt: string | null;
   firstPromptAt: string | null;
+  userPrompts: number;
 }
 
 export function findTranscript(sessionId: string, baseDir?: string): string | null {
@@ -45,6 +46,7 @@ export function parseTranscript(path: string): TranscriptData {
     estimatedCost: 0,
     prCreatedAt: null,
     firstPromptAt: null,
+    userPrompts: 0,
   };
 
   const lines = readFileSync(path, "utf-8").split("\n");
@@ -68,8 +70,11 @@ export function parseTranscript(path: string): TranscriptData {
         Array.isArray(content) &&
         content.every((b: any) => b?.type === "tool_result");
 
-      if (!isToolResultOnly && !results.firstPromptAt) {
-        results.firstPromptAt = timestamp;
+      if (!isToolResultOnly) {
+        results.userPrompts++;
+        if (!results.firstPromptAt) {
+          results.firstPromptAt = timestamp;
+        }
       }
 
       if (Array.isArray(content)) {

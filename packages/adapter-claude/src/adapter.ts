@@ -18,7 +18,7 @@ export const claudeAdapter: Adapter & {
     const transcript = parseTranscript(transcriptPath);
     const project = basename(cwd);
 
-    const userPrompts = 0; // not available from transcript alone
+    const userPrompts = transcript.userPrompts;
     const toolCalls = transcript.toolCalls;
 
     const modelsEntries = Object.entries(transcript.modelsUsed);
