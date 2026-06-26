@@ -4,13 +4,13 @@ export interface MetricsOptions {
   project?: string;
   experiments?: string;
   outputDir?: string;
-  loadSessions: (filter?: { project?: string }) => SessionMetrics[];
+  loadSessions: (filter?: { project?: string }) => SessionMetrics[] | Promise<SessionMetrics[]>;
   loadExperiments: (path?: string) => Experiment[];
   renderHtml: (data: CollectOutput) => string;
   writeOutput: (html: string, outputDir?: string) => void;
 }
 
-export function metrics(options: MetricsOptions): void {
+export async function metrics(options: MetricsOptions): Promise<void> {
   const {
     project,
     experiments,
@@ -21,7 +21,7 @@ export function metrics(options: MetricsOptions): void {
     writeOutput,
   } = options;
 
-  const sessions = loadSessions(project ? { project } : undefined);
+  const sessions = await loadSessions(project ? { project } : undefined);
   const exps = loadExperiments(experiments);
 
   const collectOutput: CollectOutput = {

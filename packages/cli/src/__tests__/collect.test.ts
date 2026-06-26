@@ -40,8 +40,8 @@ const fakeExperiments: Experiment[] = [
 ];
 
 describe("collect command", () => {
-  it("returns CollectOutput with sessions and experiments", () => {
-    const result = collect({
+  it("returns CollectOutput with sessions and experiments", async () => {
+    const result = await collect({
       loadSessions: () => [fakeSession],
       loadExperiments: () => fakeExperiments,
     });
@@ -51,9 +51,9 @@ describe("collect command", () => {
     expect(result.collectedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
-  it("passes project filter to loadSessions", () => {
+  it("passes project filter to loadSessions", async () => {
     const loadSessions = vi.fn().mockReturnValue([]);
-    collect({
+    await collect({
       project: "my-project",
       loadSessions,
       loadExperiments: () => [],
@@ -62,9 +62,9 @@ describe("collect command", () => {
     expect(loadSessions).toHaveBeenCalledWith({ project: "my-project" });
   });
 
-  it("passes no filter when project is undefined", () => {
+  it("passes no filter when project is undefined", async () => {
     const loadSessions = vi.fn().mockReturnValue([]);
-    collect({
+    await collect({
       loadSessions,
       loadExperiments: () => [],
     });
@@ -72,9 +72,9 @@ describe("collect command", () => {
     expect(loadSessions).toHaveBeenCalledWith(undefined);
   });
 
-  it("passes experiments path to loadExperiments", () => {
+  it("passes experiments path to loadExperiments", async () => {
     const loadExperiments = vi.fn().mockReturnValue([]);
-    collect({
+    await collect({
       experiments: "/path/to/experiments.yaml",
       loadSessions: () => [],
       loadExperiments,
@@ -83,8 +83,8 @@ describe("collect command", () => {
     expect(loadExperiments).toHaveBeenCalledWith("/path/to/experiments.yaml");
   });
 
-  it("returns empty sessions when adapter finds none", () => {
-    const result = collect({
+  it("returns empty sessions when adapter finds none", async () => {
+    const result = await collect({
       loadSessions: () => [],
       loadExperiments: () => [],
     });

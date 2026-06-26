@@ -36,11 +36,11 @@ const fakeSession: SessionMetrics = {
 };
 
 describe("metrics command", () => {
-  it("collects then renders (full pipeline)", () => {
+  it("collects then renders (full pipeline)", async () => {
     const renderHtml = vi.fn().mockReturnValue("<html>dashboard</html>");
     const writeOutput = vi.fn();
 
-    metrics({
+    await metrics({
       loadSessions: () => [fakeSession],
       loadExperiments: () => [],
       renderHtml,
@@ -56,12 +56,12 @@ describe("metrics command", () => {
     expect(writeOutput).toHaveBeenCalledWith("<html>dashboard</html>", undefined);
   });
 
-  it("passes project filter through to collect", () => {
+  it("passes project filter through to collect", async () => {
     const loadSessions = vi.fn().mockReturnValue([]);
     const renderHtml = vi.fn().mockReturnValue("");
     const writeOutput = vi.fn();
 
-    metrics({
+    await metrics({
       project: "my-project",
       loadSessions,
       loadExperiments: () => [],
@@ -72,11 +72,11 @@ describe("metrics command", () => {
     expect(loadSessions).toHaveBeenCalledWith({ project: "my-project" });
   });
 
-  it("passes outputDir to writeOutput", () => {
+  it("passes outputDir to writeOutput", async () => {
     const renderHtml = vi.fn().mockReturnValue("<html></html>");
     const writeOutput = vi.fn();
 
-    metrics({
+    await metrics({
       outputDir: "/tmp/out",
       loadSessions: () => [],
       loadExperiments: () => [],

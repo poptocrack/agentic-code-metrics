@@ -12,6 +12,7 @@ import { metrics } from "./commands/metrics.js";
 import { setup } from "./commands/setup.js";
 import { ingest } from "./commands/ingest.js";
 import { recordEvent } from "./commands/event.js";
+import { loadSessionsFromDb } from "./commands/load-sessions.js";
 
 const cli = cac("agentic-code-metrics");
 
@@ -23,15 +24,18 @@ function writeOutput(html: string, outputDir?: string): void {
   process.stderr.write(`Dashboard generated: ${outputPath}\n`);
 }
 
+const home = process.env.HOME ?? process.env.USERPROFILE ?? "";
+const defaultDbPath = `${home}/.agentic-code-metrics/metrics.db`;
+
 cli
   .command("collect", "Collect session metrics to JSON stdout")
   .option("-p, --project <name>", "Filter by project name")
   .option("-e, --experiments <path>", "Path to experiments.yaml")
-  .action((options) => {
-    const result = collect({
+  .action(async (options) => {
+    const result = await collect({
       project: options.project,
       experiments: options.experiments,
-      loadSessions: (filter) => claudeAdapter.loadSessions(filter),
+      loadSessions: (filter) => loadSessionsFromDb(defaultDbPath, filter),
       loadExperiments,
     });
     process.stdout.write(JSON.stringify(result));
@@ -55,12 +59,12 @@ cli
   .option("-p, --project <name>", "Filter by project name")
   .option("-e, --experiments <path>", "Path to experiments.yaml")
   .option("-o, --output <dir>", "Output directory")
-  .action((args, options) => {
-    metrics({
+  .action(async (args, options) => {
+    await metrics({
       project: options.project,
       experiments: options.experiments,
       outputDir: options.output,
-      loadSessions: (filter) => claudeAdapter.loadSessions(filter),
+      loadSessions: (filter) => loadSessionsFromDb(defaultDbPath, filter),
       loadExperiments,
       renderHtml,
       writeOutput,
