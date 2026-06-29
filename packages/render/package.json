@@ -6,6 +6,9 @@
   "exports": {
     ".": "./src/template.ts"
   },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "@ccm/core": "workspace:*"
   }

@@ -6,6 +6,9 @@
   "exports": {
     ".": "./src/adapter.ts"
   },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "@ccm/core": "workspace:*"
   }
