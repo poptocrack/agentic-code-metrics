@@ -1,0 +1,16 @@
+{
+  "name": "@ccm/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest"
+  },
+  "dependencies": {
+    "@ccm/core": "workspace:*",
+    "sql.js": "^1.14.1"
+  }
+}

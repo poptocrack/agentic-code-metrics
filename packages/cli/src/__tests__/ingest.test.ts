@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, rmSync } from "fs";
 import { join } from "path";
 import { tmpdir } from "os";
-import { initDatabase } from "../commands/setup.js";
+import { initDb, openDb } from "@ccm/db";
 import { ingest, type IngestInput } from "../commands/ingest.js";
 import type { SessionMetrics } from "@ccm/core";
 
@@ -46,7 +46,7 @@ describe("ingest", () => {
   beforeEach(async () => {
     tmp = mkdtempSync(join(tmpdir(), "ccm-test-"));
     dbPath = join(tmp, "metrics.db");
-    await initDatabase(dbPath);
+    await initDb(dbPath);
   });
 
   afterEach(() => {
@@ -125,8 +125,5 @@ describe("ingest", () => {
 });
 
 async function reopenDb(dbPath: string) {
-  const { readFileSync } = await import("fs");
-  const initSqlJs = (await import("sql.js")).default;
-  const SQL = await initSqlJs();
-  return new SQL.Database(readFileSync(dbPath));
+  return openDb(dbPath);
 }

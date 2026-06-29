@@ -10,10 +10,14 @@ Package de distribution publié sur npm sous le nom `agentic-code-metrics`. Poin
 src/
 ├── cli.ts              # Couche mince cac : parse args → appelle commands
 ├── commands/
-│   ├── collect.ts      # collect(options) → logique pure
-│   ├── render.ts       # render(options) → logique pure
-│   └── metrics.ts      # metrics(options) → pipe collect | render
+│   ├── render.ts       # render(options) → lit la DB (@ccm/db) + YAML → renderHtml
+│   ├── backfill.ts     # runBackfill(options) → @ccm/backfill (adapter → DB)
+│   ├── setup.ts        # setup() + registerHook() → init DB + hooks Claude
+│   ├── ingest.ts       # ingest(options) → hook SessionEnd : transcript → DB
+│   └── event.ts        # recordEvent(options) → hook PostToolUse : événement → DB
 ```
+
+L'accès SQLite passe toujours par `@ccm/db` (ADR-009). Aucune commande n'ouvre sql.js directement.
 
 ## ADRs
 
@@ -28,7 +32,12 @@ src/
 ## Commandes
 
 ```bash
-npx agentic-code-metrics              # collect | render (tout-en-un)
-npx agentic-code-metrics collect      # JSON stdout
-npx agentic-code-metrics render       # stdin JSON → dashboard.html
+npx agentic-code-metrics setup        # Init DB + enregistre les hooks Claude
+npx agentic-code-metrics backfill     # Rattrape l'historique ~/.claude → DB
+npx agentic-code-metrics              # = render (DB → dashboard.html)
+npx agentic-code-metrics render       # DB → dashboard.html
+npx agentic-code-metrics ingest       # (hook SessionEnd) stdin → DB
+npx agentic-code-metrics event <type> # (hook PostToolUse) stdin → DB
 ```
+
+`CCM_DB_PATH` override le chemin de la base (tests e2e isolés, debug).

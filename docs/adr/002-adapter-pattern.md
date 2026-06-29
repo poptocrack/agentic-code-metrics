@@ -21,11 +21,14 @@ interface Adapter {
 
 ## Consequences
 
-- Chaque adapter normalise vers `SessionMetrics[]` — format commun pour render et CLI
+- Chaque adapter normalise vers `SessionMetrics` — format commun consommé en aval
 - Ajouter un outil = créer un nouveau package qui implémente l'interface
-- Un adapter ne fait que de la lecture — jamais d'écriture dans les fichiers source
+- Un adapter ne fait que de la **lecture** — jamais d'écriture (ni dans les fichiers source, ni dans la base). L'écriture en base est la responsabilité de `@ccm/db` (ADR-009), invoquée par les consommateurs (backfill, hook ingest).
+- L'adapter est un **reader pur à deux modes** :
+  - `loadSessions(filter)` — lecture en masse de l'historique, consommée par le backfill générique (ADR-010)
+  - `parseTranscriptToSession(path, cwd)` — lecture d'une session, consommée par la capture live (hook `SessionEnd`, ADR-008)
 - Si un adapter ne trouve pas ses données, il retourne `[]` (pas d'erreur)
-- Pour l'instant seul `@ccm/adapter-claude` existe
+- Pour l'instant seul `@ccm/adapter-claude` existe ; le registre de sources (ADR-010) en référence la liste
 
 ## Alternatives rejetées
 

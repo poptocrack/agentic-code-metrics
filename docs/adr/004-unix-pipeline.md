@@ -2,6 +2,14 @@
 
 ## Status
 
+Superseded par ADR-007 (révisé) et ADR-009.
+
+Le pipeline `collect | render` via JSON n'existe plus. Depuis l'adoption de SQLite (ADR-007) comme source de vérité, **`render` lit directement la base** : il n'y a plus de commande `collect`, plus de format `CollectOutput` échangé sur stdin/stdout, plus de contrat JSON intermédiaire. Le contenu ci-dessous est conservé pour l'historique de la décision.
+
+---
+
+## Status (d'origine)
+
 Accepted
 
 ## Context

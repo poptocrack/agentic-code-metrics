@@ -2,17 +2,20 @@
 
 ## Rôle
 
-Lit les données brutes de Claude Code (`~/.claude/`) et les transforme en `SessionMetrics[]`.
+**Reader pur** : lit les données brutes de Claude Code (`~/.claude/`) et les transforme en `SessionMetrics`. N'écrit jamais (ni source, ni base) — l'écriture est la responsabilité de `@ccm/db` (ADR-009).
+
+Deux modes de lecture (ADR-002) :
+- `loadSessions(filter)` — scan en masse de l'historique, consommé par le **backfill** (`@ccm/backfill`, ADR-010)
+- `parseTranscriptToSession(path, cwd)` — une session, consommé par la **capture live** (hook `SessionEnd` → `ingest`, ADR-008)
 
 ## Structure
 
 ```
 src/
-├── adapter.ts      # Point d'entrée public (implémente l'interface Adapter)
-├── sessions.ts     # Orchestre la lecture : session-meta + facets + transcript
+├── adapter.ts      # Point d'entrée public (Adapter + parseTranscriptToSession)
+├── sessions.ts     # Scan en masse : session-meta + facets + transcript
 ├── transcript.ts   # Parse un fichier .jsonl de transcript
-├── paths.ts        # Résolution des chemins (baseDir injectable pour les tests)
-└── index.ts        # CLI collect (stdout JSON)
+└── paths.ts        # Résolution des chemins (baseDir injectable pour les tests)
 ```
 
 ## Stratégie de test (docs/adr/001-testing-fixtures.md)
@@ -49,5 +52,5 @@ Pour tester :
 
 ```bash
 pnpm test              # Lancer les tests de ce package
-pnpm collect           # Depuis la racine : exécute l'adapter et sort du JSON
+# Pas de CLI ici : la lecture est consommée par @ccm/backfill (pnpm backfill) et le hook ingest
 ```

@@ -31,10 +31,17 @@ Source brute (~/.claude/) → Adapter (parse + transforme) → SQLite (données 
 Le flow de lecture pour le dashboard :
 
 ```
-SQLite → SELECT → render
+SQLite → render (lit directement la base)
 ```
 
-L'adapter est invoqué au moment de la capture (par le mécanisme de déclenchement, voir ADR à venir). Il transforme les données brutes en `SessionMetrics` puis les écrit dans SQLite. La base ne contient que des données normalisées, jamais du brut.
+`render` lit les sessions **directement** dans SQLite (via `@ccm/db`, ADR-009) et génère le HTML — il n'y a pas d'étape `collect` ni de JSON intermédiaire (cela supersede le pipeline Unix d'ADR-004). Les expérimentations restent lues depuis `experiments.yaml` pour l'instant.
+
+La base est alimentée de deux façons complémentaires :
+
+- **Capture live** — le hook `SessionEnd` (ADR-008) écrit chaque session dès sa fin, via `parseTranscriptToSession` + `@ccm/db`.
+- **Backfill** — la commande `backfill` (ADR-010) rattrape l'historique existant en lisant `Adapter.loadSessions()` et en écrivant en base.
+
+Dans les deux cas, l'adapter transforme les données brutes en `SessionMetrics` ; l'écriture passe par `@ccm/db`, qui mappe `SessionMetrics` ↔ lignes SQLite (ADR-009). La base ne contient que des données normalisées, jamais du brut.
 
 **sql.js** est choisi plutôt qu'un binding natif car :
 
@@ -46,7 +53,8 @@ Le fichier SQLite est stocké dans `~/.agentic-code-metrics/metrics.db`.
 
 ## Consequences
 
-- Le `collect` devient un simple SELECT sur la base — plus de parsing des fichiers source à chaque exécution
+- Le `render` devient un simple SELECT sur la base — plus de parsing des fichiers source à chaque exécution
+- L'accès à SQLite est centralisé dans `@ccm/db` (ADR-009), avec mapping découplé entre types métier et lignes
 - L'adapter conserve son rôle de transformation (ADR-002) mais intervient à l'ingestion plutôt qu'à la lecture
 - Les évolutions futures (filtres complexes, agrégations, comparaisons avant/après) sont natives via SQL
 - On parse une seule fois au moment de la capture, on ne re-parse jamais

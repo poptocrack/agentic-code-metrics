@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "collect": "tsx packages/adapter-claude/src/index.ts",
-    "render": "tsx packages/render/src/index.ts",
-    "metrics": "tsx packages/adapter-claude/src/index.ts | tsx packages/render/src/index.ts",
-    "test": "vitest"
+    "backfill": "tsx packages/cli/src/cli.ts backfill",
+    "render": "tsx packages/cli/src/cli.ts render",
+    "metrics": "tsx packages/cli/src/cli.ts render",
+    "setup": "tsx packages/cli/src/cli.ts setup",
+    "test": "vitest",
+    "e2e": "bash scripts/e2e.sh"
   },
   "devDependencies": {
     "tsx": "^4.22.0",

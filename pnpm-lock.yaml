@@ -24,6 +24,18 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  packages/backfill:
+    dependencies:
+      '@ccm/adapter-claude':
+        specifier: workspace:*
+        version: link:../adapter-claude
+      '@ccm/core':
+        specifier: workspace:*
+        version: link:../core
+      '@ccm/db':
+        specifier: workspace:*
+        version: link:../db
+
   packages/cli:
     dependencies:
       cac:
@@ -36,9 +48,15 @@ importers:
       '@ccm/adapter-claude':
         specifier: workspace:*
         version: link:../adapter-claude
+      '@ccm/backfill':
+        specifier: workspace:*
+        version: link:../backfill
       '@ccm/core':
         specifier: workspace:*
         version: link:../core
+      '@ccm/db':
+        specifier: workspace:*
+        version: link:../db
       '@ccm/render':
         specifier: workspace:*
         version: link:../render
@@ -47,6 +65,15 @@ importers:
         version: 2.27.1(typescript@5.9.3)(vite@8.1.0(esbuild@0.28.1)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/core: {}
+
+  packages/db:
+    dependencies:
+      '@ccm/core':
+        specifier: workspace:*
+        version: link:../core
+      sql.js:
+        specifier: ^1.14.1
+        version: 1.14.1
 
   packages/render:
     dependencies:

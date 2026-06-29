@@ -30,6 +30,10 @@ Une expérimentation est un changement intentionnel dans la façon d'utiliser un
 
 Fichier YAML édité manuellement à la racine du projet (`experiments.yaml`). Simple, versionnable, pas d'interface nécessaire.
 
+## Questions ouvertes (à trancher)
+
+- **Comment l'utilisateur définit-il ses expérimentations ?** État actuel : un fichier YAML édité manuellement, lu au moment du rendu. Le principe directeur est que la déclaration doit être facile et sans friction — éditer un YAML à la main n'est peut-être pas l'expérience la plus simple. À trancher : quelle modalité de déclaration minimise l'effort utilisateur tout en gardant la simplicité du concept.
+
 ## Évolutions futures (hors scope initial)
 
 - Détection automatique des changements de config (nouveaux skills, hooks ajoutés) depuis les transcripts

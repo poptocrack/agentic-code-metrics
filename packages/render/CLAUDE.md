@@ -2,7 +2,9 @@
 
 ## Rôle
 
-Génère le dashboard HTML statique à partir d'un `CollectOutput` (JSON). Lit sur stdin, écrit `output/dashboard.html`.
+**Librairie pure** : expose `renderHtml(data)` qui génère le dashboard HTML statique à partir d'un `CollectOutput` (sessions + experiments). Aucune I/O, aucun CLI.
+
+L'orchestration (lire la DB via `@ccm/db`, charger les expérimentations YAML, écrire `output/dashboard.html`) vit dans la commande `render` du package `@ccm/cli` (ADR-009 ; render lit la DB directement, cf. ADR-007).
 
 ## ADRs
 
@@ -12,14 +14,13 @@ Génère le dashboard HTML statique à partir d'un `CollectOutput` (JSON). Lit s
 
 ```
 src/
-├── render.ts           # Logique de génération HTML
-├── templates/          # Templates HTML avec placeholders Chart.js
-└── index.ts            # CLI render (stdin → fichier)
+├── template.ts         # renderHtml(data) — génération HTML (export public)
+└── charts.ts           # Configs Chart.js + agrégations hebdomadaires
 ```
 
 ## Commandes
 
 ```bash
 pnpm test              # Lancer les tests de ce package
-pnpm render            # Depuis la racine : stdin JSON → output/dashboard.html
+# Le rendu se lance depuis la racine : pnpm render (via @ccm/cli)
 ```

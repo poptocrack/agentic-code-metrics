@@ -15,7 +15,9 @@
   },
   "devDependencies": {
     "@ccm/adapter-claude": "workspace:*",
+    "@ccm/backfill": "workspace:*",
     "@ccm/core": "workspace:*",
+    "@ccm/db": "workspace:*",
     "@ccm/render": "workspace:*",
     "pkgroll": "^2.27.1"
   }

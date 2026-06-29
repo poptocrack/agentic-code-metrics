@@ -5,14 +5,13 @@ import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { resolve } from "path";
 import { claudeAdapter } from "@ccm/adapter-claude";
 import { loadExperiments } from "@ccm/core";
+import { loadSessions } from "@ccm/db";
 import { renderHtml } from "@ccm/render";
-import { collect } from "./commands/collect.js";
 import { render } from "./commands/render.js";
-import { metrics } from "./commands/metrics.js";
+import { runBackfill } from "./commands/backfill.js";
 import { setup } from "./commands/setup.js";
 import { ingest } from "./commands/ingest.js";
 import { recordEvent } from "./commands/event.js";
-import { loadSessionsFromDb } from "./commands/load-sessions.js";
 
 const cli = cac("agentic-code-metrics");
 
@@ -25,67 +24,62 @@ function writeOutput(html: string, outputDir?: string): void {
 }
 
 const home = process.env.HOME ?? process.env.USERPROFILE ?? "";
-const defaultDbPath = `${home}/.agentic-code-metrics/metrics.db`;
+// `CCM_DB_PATH` permet de pointer une autre base (tests e2e isolés, debug)
+// sans toucher à la base de production `~/.agentic-code-metrics/metrics.db`.
+const defaultDbPath =
+  process.env.CCM_DB_PATH ?? `${home}/.agentic-code-metrics/metrics.db`;
+
+async function renderDashboard(options: {
+  project?: string;
+  experiments?: string;
+  output?: string;
+}): Promise<void> {
+  await render({
+    dbPath: defaultDbPath,
+    project: options.project,
+    experiments: options.experiments,
+    outputDir: options.output,
+    loadSessions,
+    loadExperiments,
+    renderHtml,
+    writeOutput,
+  });
+}
 
 cli
-  .command("collect", "Collect session metrics to JSON stdout")
+  .command("render", "Render the dashboard from the SQLite database")
+  .alias("")
   .option("-p, --project <name>", "Filter by project name")
   .option("-e, --experiments <path>", "Path to experiments.yaml")
+  .option("-o, --output <dir>", "Output directory")
+  .action(renderDashboard);
+
+cli
+  .command("backfill", "Import historical sessions from a source into the database")
+  .option("-s, --source <name>", "Source to backfill (default: claude)")
+  .option("-p, --project <name>", "Filter by project name")
   .action(async (options) => {
-    const result = await collect({
+    const result = await runBackfill({
+      dbPath: defaultDbPath,
+      source: options.source,
       project: options.project,
-      experiments: options.experiments,
-      loadSessions: (filter) => loadSessionsFromDb(defaultDbPath, filter),
-      loadExperiments,
     });
-    process.stdout.write(JSON.stringify(result));
+    process.stderr.write(`Backfill complete: ${result.count} sessions imported.\n`);
   });
 
 cli
-  .command("render", "Render dashboard from JSON stdin")
-  .option("-o, --output <dir>", "Output directory")
-  .action((options) => {
-    const input = readFileSync(0, "utf-8");
-    render({
-      input,
-      outputDir: options.output,
-      renderHtml,
-      writeOutput,
-    });
-  });
-
-cli
-  .command("[...args]", "Collect and render (default)")
-  .option("-p, --project <name>", "Filter by project name")
-  .option("-e, --experiments <path>", "Path to experiments.yaml")
-  .option("-o, --output <dir>", "Output directory")
-  .action(async (args, options) => {
-    await metrics({
-      project: options.project,
-      experiments: options.experiments,
-      outputDir: options.output,
-      loadSessions: (filter) => loadSessionsFromDb(defaultDbPath, filter),
-      loadExperiments,
-      renderHtml,
-      writeOutput,
-    });
-  });
-
-cli
-  .command("setup", "Initialize data retention (database + session hook)")
+  .command("setup", "Initialize data retention (database + session hooks)")
   .action(async () => {
     await setup();
-    process.stderr.write("Setup complete: database initialized and hook registered.\n");
+    process.stderr.write("Setup complete: database initialized and hooks registered.\n");
   });
 
 cli
   .command("ingest", "Ingest a session from hook stdin (called by SessionEnd hook)")
   .action(async () => {
-    const raw = readFileSync(0, "utf-8");
-    const input = JSON.parse(raw);
-    const home = process.env.HOME ?? process.env.USERPROFILE ?? "";
+    const input = JSON.parse(readFileSync(0, "utf-8"));
     await ingest({
-      dbPath: `${home}/.agentic-code-metrics/metrics.db`,
+      dbPath: defaultDbPath,
       input,
       parseTranscript: (transcriptPath, cwd) =>
         claudeAdapter.parseTranscriptToSession(transcriptPath, cwd),
@@ -95,14 +89,8 @@ cli
 cli
   .command("event <type>", "Record a session event from hook stdin (called by PostToolUse hook)")
   .action(async (type) => {
-    const raw = readFileSync(0, "utf-8");
-    const input = JSON.parse(raw);
-    const home = process.env.HOME ?? process.env.USERPROFILE ?? "";
-    await recordEvent({
-      dbPath: `${home}/.agentic-code-metrics/metrics.db`,
-      type,
-      input,
-    });
+    const input = JSON.parse(readFileSync(0, "utf-8"));
+    await recordEvent({ dbPath: defaultDbPath, type, input });
   });
 
 cli.help();
