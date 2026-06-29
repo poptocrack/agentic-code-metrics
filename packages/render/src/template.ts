@@ -1,5 +1,25 @@
-import type { CollectOutput } from "@ccm/core";
-import { median, mean, METRIC_DOCS, getMetricsByCategory } from "@ccm/core";
+import type { CollectOutput, DataSourceAvailability } from "@ccm/core";
+import {
+  median,
+  mean,
+  METRIC_DOCS,
+  getMetricsByCategory,
+  DATA_SOURCES,
+  getMetricsBySource,
+} from "@ccm/core";
+
+const AVAILABILITY_LABEL: Record<DataSourceAvailability, string> = {
+  live: "Live · automatique",
+  insights: "/insights requis",
+  hook: "setup requis",
+};
+
+function esc(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
 import {
   groupByWeek,
   efficiencyChartConfig,
@@ -276,10 +296,125 @@ export function renderHtml(data: CollectOutput): string {
       text-decoration: none;
       border-bottom: 2px solid #000;
     }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border: 3px solid #000;
+      box-shadow: 4px 4px 0 #000;
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab-btn.is-active {
+      background: #FFE66D;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    .collecte-intro {
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      max-width: 60ch;
+    }
+
+    .source-item {
+      padding: 1rem 0;
+      border-bottom: 2px solid #000;
+    }
+
+    .source-item:last-child {
+      border-bottom: none;
+    }
+
+    .source-head {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.4rem;
+    }
+
+    .source-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .source-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border: 2px solid #000;
+    }
+
+    .source-badge--live { background: #4ECDC4; }
+    .source-badge--insights { background: #FF6B6B; color: #fff; }
+    .source-badge--hook { background: #FFE66D; }
+
+    .source-desc {
+      font-size: 0.85rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .source-location {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 0.4rem;
+      word-break: break-all;
+    }
+
+    .source-metrics {
+      font-size: 0.78rem;
+    }
+
+    .source-metrics-label {
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      margin-right: 0.4rem;
+    }
+
+    .source-metrics--empty {
+      color: #999;
+    }
+
+    .tooltip-content--wide {
+      white-space: normal;
+      width: 240px;
+      left: 0;
+      transform: none;
+    }
   </style>
 </head>
 <body>
   <h1>Claude Code Metrics</h1>
+
+  <div class="tabs">
+    <button class="tab-btn is-active" data-tab="dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="collecte">Collecte des données</button>
+  </div>
+
+  <section id="tab-dashboard" class="tab-panel is-active">
   <a href="#documentation" class="nav-link">Documentation ↓</a>
 
   <div class="filters">
@@ -312,7 +447,7 @@ export function renderHtml(data: CollectOutput): string {
       <div class="card-value" id="card-friction">${frictionRate}%</div>
       <div class="card-header">
         <span class="card-label">Friction rate</span>
-        <span class="tooltip-trigger" tabindex="0">?<span class="tooltip-content">% de sessions avec au moins un événement de friction<br><a href="#documentation">Détails →</a></span></span>
+        <span class="tooltip-trigger" tabindex="0">?<span class="tooltip-content tooltip-content--wide">% de sessions avec au moins un événement de friction. Source : facets, générée par <strong>/insights</strong> dans Claude Code — non récupérable à la volée.<br><a href="#documentation">Détails →</a></span></span>
       </div>
     </div>
     <div class="card card--prompts">
@@ -425,6 +560,27 @@ export function renderHtml(data: CollectOutput): string {
         )
         .join("\n      ")}
     </div>
+  </section>
+  </section>
+
+  <section id="tab-collecte" class="tab-panel doc-section">
+    <h2>Collecte des données</h2>
+    <p class="collecte-intro">D'où viennent les chiffres du dashboard. Certaines sources sont lues automatiquement, d'autres ne sont disponibles qu'après une action de votre part dans Claude Code.</p>
+    ${DATA_SOURCES.map((s) => {
+      const metrics = getMetricsBySource(s.key);
+      return `<div class="source-item">
+      <div class="source-head">
+        <span class="source-name">${esc(s.name)}</span>
+        <span class="source-badge source-badge--${s.availability}">${AVAILABILITY_LABEL[s.availability]}</span>
+        <span class="tooltip-trigger" tabindex="0">?<span class="tooltip-content tooltip-content--wide">${esc(s.note)}</span></span>
+      </div>
+      <div class="source-desc">${esc(s.description)}</div>
+      <code class="source-location">${esc(s.location)}</code>
+      <div class="source-metrics${metrics.length ? "" : " source-metrics--empty"}">
+        <span class="source-metrics-label">Alimente</span>${metrics.length ? metrics.map((m) => esc(m.name)).join(", ") : "—"}
+      </div>
+    </div>`;
+    }).join("\n    ")}
   </section>
 
   <script>
@@ -543,6 +699,14 @@ export function renderHtml(data: CollectOutput): string {
     document.getElementById('project-filter').addEventListener('change', render);
     document.getElementById('date-from').addEventListener('change', render);
     document.getElementById('date-to').addEventListener('change', render);
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    tabBtns.forEach(btn => btn.addEventListener('click', () => {
+      const id = 'tab-' + btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('is-active', b === btn));
+      tabPanels.forEach(p => p.classList.toggle('is-active', p.id === id));
+    }));
 
     render();
   </script>

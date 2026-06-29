@@ -22,7 +22,9 @@ Les donnees de chaque session doivent etre capturees de maniere persistante, ind
 
 ### Capture en fin de session
 
-Le transcript complet, les facets et les session-meta doivent etre persistes a la fin de chaque session.
+Le transcript complet doit etre persiste a la fin de chaque session : c'est la seule source produite automatiquement, sans action de l'utilisateur.
+
+Les facets et les session-meta, eux, ne sont pas generes en fin de session : ils n'existent que lorsque l'utilisateur lance la commande `/insights` dans Claude Code. Ils ne peuvent donc etre persistes que s'ils sont presents au moment de la capture. Sans `/insights`, les metriques qui en dependent (Prompts/session, Duration, friction) restent vides.
 
 ### Capture d'evenements en temps reel
 
