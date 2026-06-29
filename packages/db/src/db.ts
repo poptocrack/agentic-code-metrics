@@ -28,9 +28,47 @@ export function saveDb(db: Database, dbPath: string): void {
   writeFileSync(dbPath, Buffer.from(db.export()));
 }
 
-/** Insère ou remplace une session (par `session_id`). */
+function isBlank(value: unknown): boolean {
+  return (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    value === 0 ||
+    value === "{}" ||
+    value === "[]"
+  );
+}
+
+function readRow(db: Database, sessionId: string): SessionRow | null {
+  const stmt = db.prepare("SELECT * FROM sessions WHERE session_id = ?");
+  stmt.bind([sessionId]);
+  const row = stmt.step()
+    ? (stmt.getAsObject() as unknown as SessionRow)
+    : null;
+  stmt.free();
+  return row;
+}
+
+function mergeRows(existing: SessionRow, incoming: SessionRow): SessionRow {
+  const merged = { ...existing };
+  for (const column of SESSION_COLUMNS) {
+    const key = column as keyof SessionRow;
+    if (!isBlank(incoming[key])) {
+      (merged[key] as SessionRow[typeof key]) = incoming[key];
+    }
+  }
+  return merged;
+}
+
+/**
+ * Écrit une session par `session_id`, en enrichissant sans dégrader : une
+ * valeur vide (chaîne vide, 0, `{}`, null) n'écrase jamais une valeur déjà
+ * renseignée. L'ordre d'écriture (hook live vs backfill) devient indifférent.
+ */
 export function upsertSession(db: Database, session: SessionMetrics): void {
-  const row = sessionToRow(session);
+  const incoming = sessionToRow(session);
+  const existing = readRow(db, incoming.session_id);
+  const row = existing ? mergeRows(existing, incoming) : incoming;
   const placeholders = SESSION_COLUMNS.map(() => "?").join(", ");
   const values = SESSION_COLUMNS.map((c) => row[c as keyof SessionRow]);
   db.run(

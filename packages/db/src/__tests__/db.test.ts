@@ -51,6 +51,19 @@ function withProject(project: string, sessionId: string, startTime: string): Ses
   };
 }
 
+const thinSession: SessionMetrics = {
+  ...fakeSession,
+  identity: { ...fakeSession.identity, firstPrompt: "", sessionType: "" },
+  efficiency: { ...fakeSession.efficiency, durationMinutes: 0 },
+  friction: {
+    ...fakeSession.friction,
+    toolCallsPerPrompt: 0,
+    outcome: "",
+    frictionCounts: {},
+    frictionTotal: 0,
+  },
+};
+
 describe("db", () => {
   let tmp: string;
   let dbPath: string;
@@ -102,6 +115,43 @@ describe("db", () => {
     const sessions = await loadSessions(dbPath);
     expect(sessions).toHaveLength(1);
     expect(sessions[0].efficiency.userPrompts).toBe(99);
+  });
+
+  it("ne dégrade pas un champ renseigné quand une réécriture apporte une valeur vide", async () => {
+    await initDb(dbPath);
+    await writeSession(dbPath, fakeSession);
+    await writeSession(dbPath, thinSession);
+
+    const [s] = await loadSessions(dbPath);
+    expect(s.identity.firstPrompt).toBe("Fix the login bug");
+    expect(s.identity.sessionType).toBe("bugfix");
+    expect(s.friction.outcome).toBe("success");
+    expect(s.friction.frictionCounts).toEqual({ "permission-denied": 1 });
+    expect(s.friction.frictionTotal).toBe(1);
+    expect(s.efficiency.durationMinutes).toBe(12);
+  });
+
+  it("renseigne un champ vide quand une réécriture apporte une valeur", async () => {
+    await initDb(dbPath);
+    await writeSession(dbPath, thinSession);
+    await writeSession(dbPath, fakeSession);
+
+    const [s] = await loadSessions(dbPath);
+    expect(s.friction.outcome).toBe("success");
+    expect(s.identity.firstPrompt).toBe("Fix the login bug");
+    expect(s.efficiency.durationMinutes).toBe(12);
+  });
+
+  it("applique une nouvelle valeur non vide par-dessus l'ancienne", async () => {
+    await initDb(dbPath);
+    await writeSession(dbPath, fakeSession);
+    await writeSession(dbPath, {
+      ...fakeSession,
+      friction: { ...fakeSession.friction, outcome: "partial" },
+    });
+
+    const [s] = await loadSessions(dbPath);
+    expect(s.friction.outcome).toBe("partial");
   });
 
   it("filters by project", async () => {
