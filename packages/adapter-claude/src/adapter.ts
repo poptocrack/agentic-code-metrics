@@ -36,6 +36,17 @@ export const claudeAdapter: Adapter & {
       promptToPrMinutes = Math.round(((tPr - tStart) / 60_000) * 10) / 10;
     }
 
+    let durationMinutes = 0;
+    if (transcript.firstPromptAt && transcript.lastTimestamp) {
+      const tStart = new Date(transcript.firstPromptAt).getTime();
+      const tEnd = new Date(transcript.lastTimestamp).getTime();
+      durationMinutes = Math.round(((tEnd - tStart) / 60_000) * 10) / 10;
+    }
+
+    const toolCallsPerPrompt = userPrompts
+      ? Math.round((toolCalls / userPrompts) * 100) / 100
+      : 0;
+
     return {
       identity: {
         sessionId,
@@ -43,7 +54,7 @@ export const claudeAdapter: Adapter & {
         project,
         date: transcript.firstPromptAt?.slice(0, 10) ?? "",
         startTime: transcript.firstPromptAt ?? "",
-        firstPrompt: "",
+        firstPrompt: transcript.firstPrompt.slice(0, 80),
         sessionType: "",
         primaryModel,
       },
@@ -54,13 +65,13 @@ export const claudeAdapter: Adapter & {
         cacheWriteTokens: transcript.totalCacheWriteTokens,
         cacheReadTokens: transcript.totalCacheReadTokens,
         contextSizePeak: transcript.contextSizePeak,
-        durationMinutes: 0,
+        durationMinutes,
         toolCalls,
         topTools: Object.fromEntries(topToolsEntries),
       },
       friction: {
         toolErrors: transcript.toolErrors,
-        toolCallsPerPrompt: 0,
+        toolCallsPerPrompt,
         outcome: "",
         frictionCounts: {},
         frictionTotal: 0,

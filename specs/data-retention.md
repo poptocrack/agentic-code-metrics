@@ -2,7 +2,10 @@
 
 ## Probleme
 
-Claude Code ne garantit pas la persistance de ses fichiers de session. Les transcripts (`projects/*/<session-id>.jsonl`) et les facets (`usage-data/facets/*.json`) sont nettoyes de maniere imprevisible par l'outil. Les session-meta peuvent egalement disparaitre.
+Claude Code ne garantit pas la persistance de ses fichiers de session, et toutes ses sources ne sont pas produites au meme moment. Deux phenomenes distincts se combinent (verifie empiriquement le 2026-06-29, detail dans `specs/adapters.md`) :
+
+1. **Retention limitee du transcript.** Le transcript (`projects/*/<session-id>.jsonl`) est ecrit en direct pendant la session mais purge au-dela de la retention par defaut (`cleanupPeriodDays`, 30 jours). Au-dela, il n'est plus recuperable.
+2. **Production differee et manuelle du qualitatif.** Les facets (`usage-data/facets/*.json`) et les session-meta (`usage-data/session-meta/*.json`) ne sont PAS produits en fin de session : ils n'apparaissent qu'apres un run manuel de la commande `/insights`. Une session jamais passee par `/insights` n'a donc ni facets ni meta, independamment de toute purge.
 
 Observation terrain : sur 25 sessions d'un projet, seules 4 avaient toutes les donnees completes (transcript + facets + session-meta).
 
@@ -76,7 +79,7 @@ Ce besoin sera formalise quand une solution au probleme de correlation cross-ses
 
 ## Criteres d'acceptation
 
-1. **Completude post-setup** — Apres activation, 100% des sessions futures ont leurs donnees persistees (transcript, facets, session-meta si disponibles au moment de la capture)
+1. **Completude post-setup** — Apres activation, 100% des sessions futures ont leur transcript persiste en fin de session. Les facets et session-meta ne sont persistes que s'ils existent au moment de la capture ; comme ils dependent d'un `/insights` manuel posterieur, le qualitatif (outcome, friction, duration) n'est PAS garanti par la seule capture en fin de session — il requiert un `/insights` suivi d'un nouvel enrichissement
 2. **Evenements temps reel** — Les evenements definis (ex: `pr-created`) sont captures avec leur timestamp exact au moment ou ils se produisent, sans attendre la fin de la session
 3. **Transparence** — L'utilisateur sait quand ses donnees sont incompletes (voir indicateur de completude dans `specs/dashboard.md`)
 4. **Retrocompatibilite** — Sans setup, `pnpm metrics` continue de fonctionner exactement comme avant

@@ -76,8 +76,17 @@ Ces évolutions ne sont pas spécifiées en détail. Elles seront formalisées q
 | -------------- | --------------------------------------------------- | ------------------ | ----- |
 | Cost / session | Coût estimé basé sur les tokens × pricing du modèle | transcript calculé | USD   |
 
+## Disponibilité selon le chemin de capture
+
+Toutes les métriques ne sont pas disponibles dans tous les cas. Cela dépend de la source Claude Code qui les alimente et du chemin par lequel la session entre dans la DB (voir `specs/adapters.md` → « Les deux chemins de lecture »).
+
+- **Métriques toujours disponibles** (issues du transcript, garanti présent en fin de session) : tokens, context peak, tool errors, coût, lead time prompt→PR.
+- **Métriques qualitatives, disponibles uniquement après `/insights` + backfill** (issues des facets / session-meta) : friction rate, friction events, friction breakdown, duration, et l'outcome de session. Une session capturée en live mais jamais passée par `/insights` n'a aucune de ces valeurs.
+
+Conséquence : `Prompts / session`, `Duration` et les métriques de `Friction` peuvent être absentes ou neutres (`0` / vide) pour les sessions capturées en live tant qu'un `/insights` suivi d'un backfill n'a pas enrichi la session. La même session peut aussi voir certains champs (prompts, date) recalculés différemment selon le chemin — détail dans `specs/adapters.md`.
+
 ## Notes
 
-- Les métriques de friction viennent des "facets" générées automatiquement par Claude Code à la fin de chaque session
+- Les métriques de friction viennent des "facets". Les facets ne sont PAS produites automatiquement en fin de session : elles ne sont générées que par un run manuel de la commande `/insights` (analyse LLM postérieure). Tant que `/insights` n'a pas été lancé pour une session, ses métriques de friction sont indisponibles (voir `specs/adapters.md`).
 - Le lead time prompt→PR n'est disponible que pour les sessions où une création de PR est détectée (voir section "Détection de la création de PR")
 - Le coût est une estimation (ne prend pas en compte les éventuelles réductions enterprise)

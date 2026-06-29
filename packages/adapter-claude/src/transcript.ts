@@ -16,7 +16,20 @@ interface TranscriptData {
   estimatedCost: number;
   prCreatedAt: string | null;
   firstPromptAt: string | null;
+  firstPrompt: string;
+  lastTimestamp: string | null;
   userPrompts: number;
+}
+
+function extractText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content
+      .filter((b: any) => b?.type === "text" && typeof b.text === "string")
+      .map((b: any) => b.text)
+      .join(" ");
+  }
+  return "";
 }
 
 export function findTranscript(sessionId: string, baseDir?: string): string | null {
@@ -46,6 +59,8 @@ export function parseTranscript(path: string): TranscriptData {
     estimatedCost: 0,
     prCreatedAt: null,
     firstPromptAt: null,
+    firstPrompt: "",
+    lastTimestamp: null,
     userPrompts: 0,
   };
 
@@ -64,6 +79,10 @@ export function parseTranscript(path: string): TranscriptData {
     const msgType = obj.type;
     const timestamp = obj.timestamp;
 
+    if (timestamp) {
+      results.lastTimestamp = timestamp;
+    }
+
     if (msgType === "user" && !obj.isMeta) {
       const content = obj.message?.content;
       const isToolResultOnly =
@@ -74,6 +93,7 @@ export function parseTranscript(path: string): TranscriptData {
         results.userPrompts++;
         if (!results.firstPromptAt) {
           results.firstPromptAt = timestamp;
+          results.firstPrompt = extractText(content);
         }
       }
 
