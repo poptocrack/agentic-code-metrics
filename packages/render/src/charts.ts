@@ -126,25 +126,15 @@ export function costChartConfig(weekly: WeeklyData[]) {
 }
 
 export function tokensChartConfig(weekly: WeeklyData[]) {
-  const sum = (sessions: SessionMetrics[], pick: (s: SessionMetrics) => number) =>
-    sessions.reduce((total, s) => total + pick(s), 0);
-
   return {
     type: "line",
     data: {
       labels: weekly.map((w) => w.week),
       datasets: [
         {
-          label: "Total (tous tokens)",
+          label: "Total (input + output)",
           data: weekly.map((w) =>
-            sum(
-              w.sessions,
-              (s) =>
-                s.efficiency.inputTokens +
-                s.efficiency.outputTokens +
-                s.efficiency.cacheWriteTokens +
-                s.efficiency.cacheReadTokens,
-            ),
+            median(w.sessions.map((s) => s.efficiency.inputTokens + s.efficiency.outputTokens)),
           ),
           borderColor: "#1a1a1a",
           backgroundColor: "#1a1a1a",
@@ -152,14 +142,14 @@ export function tokensChartConfig(weekly: WeeklyData[]) {
         },
         {
           label: "Input",
-          data: weekly.map((w) => sum(w.sessions, (s) => s.efficiency.inputTokens)),
+          data: weekly.map((w) => median(w.sessions.map((s) => s.efficiency.inputTokens))),
           borderColor: "#4ECDC4",
           backgroundColor: "#4ECDC4",
           tension: 0.3,
         },
         {
           label: "Output",
-          data: weekly.map((w) => sum(w.sessions, (s) => s.efficiency.outputTokens)),
+          data: weekly.map((w) => median(w.sessions.map((s) => s.efficiency.outputTokens))),
           borderColor: "#FF6B6B",
           backgroundColor: "#FF6B6B",
           tension: 0.3,

@@ -37,7 +37,19 @@ Line chart par semaine :
 - Prompt → PR par session (scatter plot)
 - Uniquement les sessions où une PR a été créée
 
-### 5. Cost over time
+### 5. Token consumption over time
+
+Line chart par semaine, **médiane par session** (comme les autres graphes temporels) :
+
+- Total = Tokens (input) + Tokens (output) (médiane hebdo)
+- Tokens (input) (médiane hebdo)
+- Tokens (output) (médiane hebdo)
+
+La médiane par session répond à « combien de tokens consomme une session typique », signal d'efficacité comparable d'une semaine à l'autre et aligné sur l'objectif produit. Le volume total consommé n'est volontairement pas suivi ici (il relève de la facturation, déjà couverte par la summary card de coût) : un total hebdomadaire confondrait efficacité et niveau d'activité.
+
+Le Total exclut volontairement les tokens de cache (read/write) : il représente l'effort réel envoyé au et produit par le modèle, qui est la grandeur actionnable par l'utilisateur. Le cache, faiblement piloté par l'utilisateur, n'est pas affiché.
+
+### 6. Cost over time
 
 - Coût par session (line chart)
 - Coût cumulé (area chart optionnel)

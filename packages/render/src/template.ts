@@ -699,15 +699,14 @@ export function renderHtml(data: CollectOutput): string {
         options: { responsive: true, plugins: { legend: { position: 'top' } } }
       });
 
-      const tokenSum = (list, pick) => list.reduce((total, x) => total + pick(x), 0);
       charts.tokens = new Chart(document.getElementById('chart-tokens'), {
         type: 'line',
         data: {
           labels,
           datasets: [
-            { label: 'Total (tous tokens)', data: weekly.map(([,s]) => tokenSum(s, x => x.efficiency.inputTokens + x.efficiency.outputTokens + x.efficiency.cacheWriteTokens + x.efficiency.cacheReadTokens)), borderColor: '#1a1a1a', tension: 0.3 },
-            { label: 'Input', data: weekly.map(([,s]) => tokenSum(s, x => x.efficiency.inputTokens)), borderColor: '#4ECDC4', tension: 0.3 },
-            { label: 'Output', data: weekly.map(([,s]) => tokenSum(s, x => x.efficiency.outputTokens)), borderColor: '#FF6B6B', tension: 0.3 },
+            { label: 'Total (input + output)', data: weekly.map(([,s]) => median(s.map(x => x.efficiency.inputTokens + x.efficiency.outputTokens))), borderColor: '#1a1a1a', tension: 0.3 },
+            { label: 'Input', data: weekly.map(([,s]) => median(s.map(x => x.efficiency.inputTokens))), borderColor: '#4ECDC4', tension: 0.3 },
+            { label: 'Output', data: weekly.map(([,s]) => median(s.map(x => x.efficiency.outputTokens))), borderColor: '#FF6B6B', tension: 0.3 },
           ]
         },
         options: {

@@ -90,3 +90,4 @@ Conséquence : `Prompts / session`, `Duration` et les métriques de `Friction` p
 - Les métriques de friction viennent des "facets". Les facets ne sont PAS produites automatiquement en fin de session : elles ne sont générées que par un run manuel de la commande `/insights` (analyse LLM postérieure). Tant que `/insights` n'a pas été lancé pour une session, ses métriques de friction sont indisponibles (voir `specs/adapters.md`).
 - Le lead time prompt→PR n'est disponible que pour les sessions où une création de PR est détectée (voir section "Détection de la création de PR")
 - Le coût est une estimation (ne prend pas en compte les éventuelles réductions enterprise)
+- Le graphe « Token consumption over time » du dashboard affiche un Total = Tokens (input) + Tokens (output). Il exclut volontairement les tokens de cache (read/write) pour ne montrer que l'effort actionnable par l'utilisateur (voir `specs/dashboard.md`).
