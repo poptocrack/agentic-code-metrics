@@ -25,6 +25,7 @@ import {
   efficiencyChartConfig,
   frictionChartConfig,
   costChartConfig,
+  tokensChartConfig,
   leadTimeChartConfig,
 } from "./charts.js";
 
@@ -51,6 +52,7 @@ export function renderHtml(data: CollectOutput): string {
   const efficiencyChart = JSON.stringify(efficiencyChartConfig(weekly));
   const frictionChart = JSON.stringify(frictionChartConfig(weekly));
   const costChart = JSON.stringify(costChartConfig(weekly));
+  const tokensChart = JSON.stringify(tokensChartConfig(weekly));
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -489,6 +491,11 @@ export function renderHtml(data: CollectOutput): string {
   </div>
 
   <div class="chart-section">
+    <h2>Token consumption over time</h2>
+    <canvas id="chart-tokens"></canvas>
+  </div>
+
+  <div class="chart-section">
     <h2>Cost over time</h2>
     <canvas id="chart-cost"></canvas>
   </div>
@@ -599,6 +606,13 @@ export function renderHtml(data: CollectOutput): string {
       });
     }
 
+    function formatTokens(n) {
+      if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
+      return String(Math.round(n));
+    }
+
     function median(arr) {
       if (!arr.length) return 0;
       const sorted = [...arr].sort((a, b) => a - b);
@@ -646,6 +660,7 @@ export function renderHtml(data: CollectOutput): string {
       if (charts.efficiency) charts.efficiency.destroy();
       if (charts.friction) charts.friction.destroy();
       if (charts.leadtime) charts.leadtime.destroy();
+      if (charts.tokens) charts.tokens.destroy();
       if (charts.cost) charts.cost.destroy();
 
       charts.efficiency = new Chart(document.getElementById('chart-efficiency'), {
@@ -682,6 +697,27 @@ export function renderHtml(data: CollectOutput): string {
           ]
         },
         options: { responsive: true, plugins: { legend: { position: 'top' } } }
+      });
+
+      const tokenSum = (list, pick) => list.reduce((total, x) => total + pick(x), 0);
+      charts.tokens = new Chart(document.getElementById('chart-tokens'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Total (tous tokens)', data: weekly.map(([,s]) => tokenSum(s, x => x.efficiency.inputTokens + x.efficiency.outputTokens + x.efficiency.cacheWriteTokens + x.efficiency.cacheReadTokens)), borderColor: '#1a1a1a', tension: 0.3 },
+            { label: 'Input', data: weekly.map(([,s]) => tokenSum(s, x => x.efficiency.inputTokens)), borderColor: '#4ECDC4', tension: 0.3 },
+            { label: 'Output', data: weekly.map(([,s]) => tokenSum(s, x => x.efficiency.outputTokens)), borderColor: '#FF6B6B', tension: 0.3 },
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + formatTokens(ctx.parsed.y) } }
+          },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => formatTokens(v) } } }
+        }
       });
 
       const withPr = sessions.filter(s => s.leadTime.promptToPrMinutes !== null).sort((a, b) => a.identity.startTime.localeCompare(b.identity.startTime));

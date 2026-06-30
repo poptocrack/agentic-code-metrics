@@ -125,6 +125,55 @@ export function costChartConfig(weekly: WeeklyData[]) {
   };
 }
 
+export function tokensChartConfig(weekly: WeeklyData[]) {
+  const sum = (sessions: SessionMetrics[], pick: (s: SessionMetrics) => number) =>
+    sessions.reduce((total, s) => total + pick(s), 0);
+
+  return {
+    type: "line",
+    data: {
+      labels: weekly.map((w) => w.week),
+      datasets: [
+        {
+          label: "Total (tous tokens)",
+          data: weekly.map((w) =>
+            sum(
+              w.sessions,
+              (s) =>
+                s.efficiency.inputTokens +
+                s.efficiency.outputTokens +
+                s.efficiency.cacheWriteTokens +
+                s.efficiency.cacheReadTokens,
+            ),
+          ),
+          borderColor: "#1a1a1a",
+          backgroundColor: "#1a1a1a",
+          tension: 0.3,
+        },
+        {
+          label: "Input",
+          data: weekly.map((w) => sum(w.sessions, (s) => s.efficiency.inputTokens)),
+          borderColor: "#4ECDC4",
+          backgroundColor: "#4ECDC4",
+          tension: 0.3,
+        },
+        {
+          label: "Output",
+          data: weekly.map((w) => sum(w.sessions, (s) => s.efficiency.outputTokens)),
+          borderColor: "#FF6B6B",
+          backgroundColor: "#FF6B6B",
+          tension: 0.3,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "top" } },
+      scales: { y: { beginAtZero: true } },
+    },
+  };
+}
+
 export function leadTimeChartConfig(sessions: SessionMetrics[]) {
   const withPr = sessions
     .filter((s) => s.leadTime.promptToPrMinutes !== null)
