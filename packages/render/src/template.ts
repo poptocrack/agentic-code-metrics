@@ -684,7 +684,7 @@ export function renderHtml(data: CollectOutput): string {
         options: { responsive: true, plugins: { legend: { position: 'top' } } }
       });
 
-      const withPr = sessions.filter(s => s.leadTime.promptToPrMinutes !== null);
+      const withPr = sessions.filter(s => s.leadTime.promptToPrMinutes !== null).sort((a, b) => a.identity.startTime.localeCompare(b.identity.startTime));
       charts.leadtime = new Chart(document.getElementById('chart-leadtime'), {
         type: 'scatter',
         data: {

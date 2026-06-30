@@ -126,7 +126,9 @@ export function costChartConfig(weekly: WeeklyData[]) {
 }
 
 export function leadTimeChartConfig(sessions: SessionMetrics[]) {
-  const withPr = sessions.filter((s) => s.leadTime.promptToPrMinutes !== null);
+  const withPr = sessions
+    .filter((s) => s.leadTime.promptToPrMinutes !== null)
+    .sort((a, b) => a.identity.startTime.localeCompare(b.identity.startTime));
 
   return {
     type: "scatter",
