@@ -1,6 +1,6 @@
 {
   "name": "agentic-code-metrics",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Dashboard de métriques pour mesurer l'efficacité des sessions LLM (Claude Code). Génère un HTML statique avec des graphes d'évolution.",
   "keywords": [
     "claude",
