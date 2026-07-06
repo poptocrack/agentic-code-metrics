@@ -29,8 +29,13 @@ Line chart par semaine :
 ### 3. Friction over time
 
 - Friction rate par semaine (% sessions avec friction)
-- Tool errors par semaine
+- Friction events par semaine (médiane par session, sur sessions touchées uniquement)
+- Tool errors par semaine (médiane par session)
 - Stacked bar chart du breakdown par type de friction
+
+Friction rate et Friction events portent deux choses distinctes : le rate est la **prévalence** (combien de sessions sont touchées), les events/session sont l'**intensité** (à quel point ça galère quand c'est touché). La médiane des Friction events est calculée sur les sessions touchées uniquement (frictionTotal > 0) parce que la friction est zero-inflated : une médiane sur toutes les sessions s'effondrerait à 0 et produirait une ligne plate trompeuse, masquant une friction réelle mais concentrée.
+
+Tool errors est affiché en médiane par session, au même titre que les tokens (voir section 5) : c'est un signal de qualité d'une session typique, comparable d'une semaine à l'autre. Un total hebdomadaire confondrait qualité et niveau d'activité. Friction rate reste une proportion de sessions touchées (% sessions avec friction), pas une agrégation par session.
 
 ### 4. Lead time
 

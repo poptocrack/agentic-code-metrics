@@ -83,9 +83,22 @@ export function frictionChartConfig(weekly: WeeklyData[]) {
           borderWidth: 2,
         },
         {
-          label: "Tool errors (total)",
+          label: "Friction events/session (median, sessions w/ friction)",
           data: weekly.map((w) =>
-            w.sessions.reduce((sum, s) => sum + s.friction.toolErrors, 0),
+            median(
+              w.sessions
+                .filter((s) => s.friction.frictionTotal > 0)
+                .map((s) => s.friction.frictionTotal),
+            ),
+          ),
+          backgroundColor: "#FF9F1C",
+          borderColor: "#000",
+          borderWidth: 2,
+        },
+        {
+          label: "Tool errors/session (median)",
+          data: weekly.map((w) =>
+            median(w.sessions.map((s) => s.friction.toolErrors)),
           ),
           backgroundColor: "#FFE66D",
           borderColor: "#000",

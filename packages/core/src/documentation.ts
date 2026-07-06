@@ -88,7 +88,8 @@ export const METRIC_DOCS: MetricDoc[] = [
   {
     key: "friction-events",
     name: "Friction events",
-    description: "Nombre total d'événements de friction par session",
+    description:
+      "Nombre total d'événements de friction par session (dashboard : médiane par session, sur sessions touchées uniquement)",
     unit: "count",
     source: "facets.friction_counts",
     sourceKey: "facets",
@@ -97,7 +98,7 @@ export const METRIC_DOCS: MetricDoc[] = [
   {
     key: "tool-errors",
     name: "Tool errors",
-    description: "Nombre d'appels d'outils qui échouent",
+    description: "Nombre d'appels d'outils qui échouent (dashboard : médiane par session)",
     unit: "count",
     source: "transcript tool_result.is_error",
     sourceKey: "transcript",

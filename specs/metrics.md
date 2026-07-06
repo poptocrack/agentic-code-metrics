@@ -15,9 +15,9 @@
 | Metric              | Description                                                      | Source                          | Unité |
 | ------------------- | ---------------------------------------------------------------- | ------------------------------- | ----- |
 | Friction rate       | % de sessions avec au moins un événement de friction             | facets.friction_counts          | %     |
-| Friction events     | Nombre total d'événements de friction par session                | facets.friction_counts          | count |
+| Friction events     | Nombre total d'événements de friction par session (dashboard : médiane par session, sur sessions touchées uniquement — frictionTotal > 0) | facets.friction_counts          | count |
 | Friction breakdown  | Détail par type (wrong_approach, buggy_code, excessive_changes…) | facets.friction_counts          | count |
-| Tool errors         | Nombre d'appels d'outils qui échouent                            | transcript tool_result.is_error | count |
+| Tool errors         | Nombre d'appels d'outils qui échouent (dashboard : médiane par session) | transcript tool_result.is_error | count |
 | Tool calls / prompt | Ratio autonomie — combien d'actions l'assistant prend par prompt | calculé                         | ratio |
 
 ## Lead Time

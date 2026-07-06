@@ -682,7 +682,8 @@ export function renderHtml(data: CollectOutput): string {
           labels,
           datasets: [
             { label: 'Friction rate %', data: weekly.map(([,s]) => { const f = s.filter(x => x.friction.frictionTotal > 0).length; return Math.round((f / s.length) * 100); }), backgroundColor: '#FF6B6B', borderColor: '#000', borderWidth: 2 },
-            { label: 'Tool errors', data: weekly.map(([,s]) => s.reduce((sum, x) => sum + x.friction.toolErrors, 0)), backgroundColor: '#FFE66D', borderColor: '#000', borderWidth: 2 },
+            { label: 'Friction events/session (median, sessions w/ friction)', data: weekly.map(([,s]) => median(s.filter(x => x.friction.frictionTotal > 0).map(x => x.friction.frictionTotal))), backgroundColor: '#FF9F1C', borderColor: '#000', borderWidth: 2 },
+            { label: 'Tool errors/session (median)', data: weekly.map(([,s]) => median(s.map(x => x.friction.toolErrors))), backgroundColor: '#FFE66D', borderColor: '#000', borderWidth: 2 },
           ]
         },
         options: { responsive: true, plugins: { legend: { position: 'top' } } }
