@@ -12,6 +12,7 @@ import { runBackfill } from "./commands/backfill.js";
 import { setup } from "./commands/setup.js";
 import { ingest } from "./commands/ingest.js";
 import { recordEvent } from "./commands/event.js";
+import { checkForUpdate, currentVersion } from "./version-check.js";
 
 const cli = cac("agentic-code-metrics");
 
@@ -44,6 +45,7 @@ async function renderDashboard(options: {
     renderHtml,
     writeOutput,
   });
+  await checkForUpdate();
 }
 
 cli
@@ -65,6 +67,7 @@ cli
       project: options.project,
     });
     process.stderr.write(`Backfill complete: ${result.count} sessions imported.\n`);
+    await checkForUpdate();
   });
 
 cli
@@ -72,6 +75,7 @@ cli
   .action(async () => {
     await setup();
     process.stderr.write("Setup complete: database initialized and hooks registered.\n");
+    await checkForUpdate();
   });
 
 cli
@@ -94,5 +98,5 @@ cli
   });
 
 cli.help();
-cli.version("0.1.0");
+cli.version(currentVersion());
 cli.parse();

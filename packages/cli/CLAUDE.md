@@ -9,6 +9,7 @@ Package de distribution publié sur npm sous le nom `agentic-code-metrics`. Poin
 ```
 src/
 ├── cli.ts              # Couche mince cac : parse args → appelle commands
+├── version-check.ts    # Notice non-bloquante « nouvelle version dispo » (registre npm, cache 24h)
 ├── commands/
 │   ├── render.ts       # render(options) → lit la DB (@ccm/db) + YAML → renderHtml
 │   ├── backfill.ts     # runBackfill(options) → @ccm/backfill (adapter → DB)
