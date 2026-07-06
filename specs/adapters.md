@@ -31,6 +31,14 @@ Ce que chaque source alimente :
 
 Priorité quand plusieurs sources existent : transcript > session-meta (le transcript est plus précis et plus fiable quand il existe).
 
+### Identité du projet vs slug de chemin
+
+Claude Code range chaque session sous `projects/<projet-encodé>/`, où `<projet-encodé>` est dérivé du **chemin absolu** du répertoire de travail. Ce slug ne définit PAS l'identité produit du projet (voir `specs/product-vision.md` → « Séparation par projet »).
+
+Un même projet (dépôt git) peut correspondre à plusieurs slugs distincts : chaque git worktree, et chaque clone à un emplacement différent, produit son propre slug. Ces slugs doivent être ramenés vers l'identité produit unique du dépôt, de sorte qu'une session lancée depuis un worktree soit un **worktree rattaché** au projet du dépôt, et non un projet séparé.
+
+Exigence de fiabilité : un faux regroupement (deux dépôts distincts fusionnés en un projet) est pire qu'un faux découpage (un worktree resté séparé). En cas de doute sur l'appartenance à un dépôt — notamment un répertoire qui n'est pas un dépôt git — l'identité retombe sur le chemin (comportement actuel).
+
 ### Les deux chemins de lecture
 
 L'adapter Claude alimente la DB par deux chemins distincts, qui ne lisent PAS les mêmes sources et ne produisent donc PAS le même niveau de richesse.

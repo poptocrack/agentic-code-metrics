@@ -3,6 +3,7 @@ import { join } from "path";
 import type { SessionMetrics } from "@ccm/core";
 import { getSessionMetaDir, getFacetsDir } from "./paths.js";
 import { findTranscript, parseTranscript } from "./transcript.js";
+import { resolveProject } from "./project.js";
 
 interface SessionMeta {
   session_id: string;
@@ -77,7 +78,7 @@ export function loadSessions(filter?: { project?: string; baseDir?: string }): S
       identity: {
         sessionId,
         source: "claude",
-        project: meta.project_path.split("/").pop() ?? "",
+        project: resolveProject(meta.project_path),
         date: meta.start_time?.slice(0, 10) ?? "",
         startTime: meta.start_time ?? "",
         firstPrompt: meta.first_prompt?.slice(0, 80) ?? "",

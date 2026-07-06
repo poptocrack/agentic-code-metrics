@@ -15,6 +15,7 @@ src/
 ├── adapter.ts      # Point d'entrée public (Adapter + parseTranscriptToSession)
 ├── sessions.ts     # Scan en masse : session-meta + facets + transcript
 ├── transcript.ts   # Parse un fichier .jsonl de transcript
+├── project.ts      # Identité projet : chemin de travail → dépôt git (worktrees rattachés)
 └── paths.ts        # Résolution des chemins (baseDir injectable pour les tests)
 ```
 

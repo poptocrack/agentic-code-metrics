@@ -3,6 +3,7 @@ import { basename } from "path";
 import type { Adapter, SessionMetrics } from "@ccm/core";
 import { loadSessions } from "./sessions.js";
 import { parseTranscript } from "./transcript.js";
+import { resolveProject } from "./project.js";
 
 export const claudeAdapter: Adapter & {
   parseTranscriptToSession(transcriptPath: string, cwd: string): SessionMetrics | null;
@@ -16,7 +17,7 @@ export const claudeAdapter: Adapter & {
 
     const sessionId = basename(transcriptPath, ".jsonl");
     const transcript = parseTranscript(transcriptPath);
-    const project = basename(cwd);
+    const project = resolveProject(cwd);
 
     const userPrompts = transcript.userPrompts;
     const toolCalls = transcript.toolCalls;

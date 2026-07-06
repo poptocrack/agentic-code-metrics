@@ -68,6 +68,8 @@ Dropdown en haut du dashboard :
 - "All projects" — vue agrégée
 - Un choix par projet détecté dans les données
 
+Un **projet** est un dépôt git : un seul choix dans le dropdown par dépôt, quel que soit le nombre de répertoires de travail (principal ou worktrees) d'où les sessions ont été lancées. Une session lancée depuis un git worktree est un **worktree rattaché** : elle est comptabilisée dans le projet du dépôt, pas dans un projet séparé. Le label affiché est stable et lisible, dérivé du dépôt, et identique quel que soit le worktree d'origine.
+
 Chaque projet étant à un stade différent d'optimisation, ce filtre est essentiel pour ne pas mélanger un repo mature avec un repo où on débute.
 
 ### Filtre période
