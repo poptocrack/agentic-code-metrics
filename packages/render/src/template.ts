@@ -624,6 +624,7 @@ export function renderHtml(data: CollectOutput): string {
       const weeks = new Map();
       for (const s of sessions) {
         const date = new Date(s.identity.startTime);
+        if (Number.isNaN(date.getTime())) continue;
         const monday = new Date(date);
         monday.setDate(date.getDate() - ((date.getDay() + 6) % 7));
         const key = monday.toISOString().slice(0, 10);
